@@ -3139,7 +3139,7 @@ NMR sensitivity are still acceptable.
 ![Map of resonant modes by relative $\Lambda$ amplitude solved across a 9 to 11
 GHz frequency range for the solenoid-incorporated uncoupled TE~102~ resonator
 design. Plots are stacked by increasing heix pitch values associated with the
-value set for each model's solenoid probe](./media/UncoupledModeMap_250801.png){#fig:MappingModesByFreqvPitchUncoupled width="7in"}
+value set for each model's solenoid probe](./media/UncoupledModeMap_251129.png){#fig:MappingModesByFreqvPitchUncoupled width="7in"}
 
 #### helix modes (lobed E) disrupt cavity modes where freqs cross
 
@@ -3200,7 +3200,7 @@ application much better.
 ![Map of resonant modes by relative $\Lambda$ amplitude solved across a 9 to 11
 GHz frequency range for the solenoid-incorporated symmetrical inductively
 coupled TE~102~ resonator design. Plots are stacked by increasing heix pitch
-values associated with the value set for each model's solenoid probe](./media/CoupledModeMap_250801.png){#fig:MappingModesByFreqvPitchCoupled width="7in"}
+values associated with the value set for each model's solenoid probe](./media/CoupledModeMap_251129.png){#fig:MappingModesByFreqvPitchCoupled width="7in"}
 
 #### coupled map: opening cavity → stronger, wider hybridization (TM111)
 
