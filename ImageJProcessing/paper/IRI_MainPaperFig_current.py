@@ -48,7 +48,7 @@ plt.rcParams.update({
     #    "ytick.major.size": 4,
 })
 
-save_path = "./Figures/IRI_assay_gly_suc_tre_nice_current.pdf"
+save_path = "./Figures/IRI_assay_gly_suc_tre_261210.pdf"
 
 # ---------------------------------
 # Load Chemdraw of PVA + solutes
@@ -196,7 +196,7 @@ def style_axis_with_frame(ax, lw=0.85, color="#444444"):
         spine.set_edgecolor(color)
         spine.set_linewidth(lw)
 
-def label_panel(ax, text, x=0.012, y=1.0, fs=10):
+def label_panel(ax, text, x=0.012, y=1.02, fs=10):
     ax.text(
         x, y, text, transform=ax.transAxes,
         ha="left", va="bottom",
@@ -228,8 +228,14 @@ def annotate_bars_across_break(top_ax, bot_ax, buffcolor, pvacolor, xs, ys, yerr
         ymin, ymax = ax.get_ylim()
         pad = pad_frac * (ymax - ymin)
 
+        if ax is top_ax:
+            margin = 0.06 * (ymax - ymin)
+            y_text = min(y_top + pad, ymax - margin)
+        else:
+            y_text = y_top + pad
+
         ax.text(
-            x, y_top + pad,
+            x, y_text,
             f"{fmt.format(y)} ± {err:.1f}",
             ha="center", va="bottom",
             fontsize=8.4, fontweight="bold",
@@ -252,13 +258,13 @@ gs = gridspec.GridSpec( # Full figure grid
 top_outer = gridspec.GridSpecFromSubplotSpec( # Sub grid of top half NOW WANT 3
     1, 3, subplot_spec=gs[0],
     width_ratios=[1.0, 2.15, 1.0],
-    wspace=0.13
+    wspace=0.2
 )
 
 cd_img_gs = gridspec.GridSpecFromSubplotSpec( # Grid of left of top_outer
     2, 2, subplot_spec=top_outer[0],
-    wspace=0.15,
-    hspace=0.15
+    wspace=0.1,
+    hspace=0.1
 )
     
 img_gs = gridspec.GridSpecFromSubplotSpec( # Grid of *MIDDLE of top_outer
@@ -269,7 +275,7 @@ img_gs = gridspec.GridSpecFromSubplotSpec( # Grid of *MIDDLE of top_outer
 
 bar_gs = gridspec.GridSpecFromSubplotSpec( # Grid of right of top_corner, bar plots
     3, 1, subplot_spec=top_outer[2],
-    hspace=0.20
+    hspace=0.30
 )
 
 r3_gs = gridspec.GridSpecFromSubplotSpec( # Sub grid of bottom half, Make grids for r^3 plots
@@ -393,10 +399,10 @@ if top_max < top_min + 500:
 top_ylim = (top_min, top_max)
 
 # Add colors
-def add_broken_bar_simple(subplot_spec, buf_mean, buf_err, pva_mean, pva_err, buffcolor, pvacolor, title, add_legend=False):
+def add_broken_bar_simple(subplot_spec, heightratios, buf_mean, buf_err, pva_mean, pva_err, buffcolor, pvacolor, title, add_legend=False):
     sub_gs = gridspec.GridSpecFromSubplotSpec(
         2, 1, subplot_spec=subplot_spec,
-        height_ratios=[1, 3], hspace=0.05
+        height_ratios=heightratios, hspace=0.1
     )
     top_ax = fig.add_subplot(sub_gs[0, 0])
     bot_ax = fig.add_subplot(sub_gs[1, 0], sharex=top_ax)
@@ -464,17 +470,17 @@ for sol in solutes:
     
     if sol == "Glycerol":
         gly_top, gly_bot = add_broken_bar_simple(
-            bar_gs[0], Gly_buff, Gly_buff_err, Gly_pva, Gly_pva_err,
+            bar_gs[0], [1,1], Gly_buff, Gly_buff_err, Gly_pva, Gly_pva_err,
             buffer_color, pva_color, "Glycerol (5%)", #add_legend=True,
         )
     if sol == "Sucrose":
         suc_top, suc_bot = add_broken_bar_simple(
-            bar_gs[1], Suc_buff, Suc_buff_err, Suc_pva, Suc_pva_err,
+            bar_gs[1], [1,3], Suc_buff, Suc_buff_err, Suc_pva, Suc_pva_err,
             buffer_color, pva_color, "Sucrose (18%)", add_legend=True,
         )
     if sol == "Trehalose":
         tre_top, tre_bot = add_broken_bar_simple(
-            bar_gs[2], Tre_buff, Tre_buff_err, Tre_pva, Tre_pva_err,
+            bar_gs[2], [1,3], Tre_buff, Tre_buff_err, Tre_pva, Tre_pva_err,
             buffer_color, pva_color, "Trehalose (18%)", #add_legend=True,
         )
 
@@ -483,15 +489,16 @@ for ax in (suc_top, tre_top, tre_bot):
     ax.set_ylabel("")
 
 pos = tre_bot.get_position()
+left_ax = gly_top.get_position()
 fig.text(
-    pos.x1 + 0.02,
+    pos.x0 - 0.035,
     0.5 * (gly_top.get_position().y1 + tre_bot.get_position().y0),
     "Average area ($\\mu m^2$)",
     fontsize=13,
     fontweight="bold",
     va="center",
     ha="center",
-    rotation=-90,
+    rotation=90,
 )
 
 handles, labels_ = gly_top.get_legend_handles_labels()
@@ -504,7 +511,7 @@ label_panel(suc_top, "L)") #"K)")
 label_panel(tre_top, "M)") #"L)")
 
 # ---------------------------------------------------
-# 7) Bottom: R^3 plots (J-O) # was (M–R) 
+# 7) Bottom: R^3 plots (N-O) # was (M–R) 
 #    FIRST ROW: replaced using your CSV plot (experimental + b0 fit).
 #    SECOND ROW: keep as-is (raw With PVA).
 # ---------------------------------------------------
@@ -623,8 +630,8 @@ def plot_combined_solutes(ax, data_dict, title, color_dict, avgcolor_dict, marke
     for spine in ax.spines.values():
         spine.set_alpha(0.35)
     
-    ax.grid(True, which="major", linestyle="--", linewidth=0.6, alpha=0.4)
-    ax.grid(True, which="minor", linestyle=":", linewidth=0.5, alpha=0.12)
+    ax.grid(True, which="major", linestyle="--", linewidth=0.6, alpha=0.12)
+    #ax.grid(True, which="minor", linestyle=":", linewidth=0.5, alpha=0.12)
     ax.minorticks_on()
     ax.tick_params(axis="both", labelsize=9)
     
@@ -634,12 +641,12 @@ def plot_combined_solutes(ax, data_dict, title, color_dict, avgcolor_dict, marke
 
     # Set labels
     if xlabel:
-        ax.set_xlabel(xlabel, fontsize=12)
+        ax.set_xlabel(xlabel, fontsize=12, fontweight="bold")
     if ylabel:
-        ax.set_ylabel(ylabel, fontsize=14, fontweight="bold")
+        ax.set_ylabel(ylabel, fontsize=12, fontweight="bold")
     
     # Set title
-    ax.set_title(title, fontsize=12, fontweight="bold", pad=10)
+    ax.set_title(title, fontsize=14, fontweight="bold", pad=10)
     
     return ax
 
@@ -731,13 +738,13 @@ def plot_with_broken_yaxis(figure, gs_pos, data_dict, color_dict, trendline_dict
     ax_top.plot([0, 1], [0, 0], transform=ax_top.transAxes, **kwargs)
     ax_bot.plot([0, 1], [1, 1], transform=ax_bot.transAxes, **kwargs)
 
-    ax_bot.set_xlabel('Time (min)', fontsize=12)
-    ax_bot.set_ylabel(r'R^3 ($\mu$m$^3$)', fontsize=14, fontweight="bold")
+    ax_bot.set_xlabel('Time (min)', fontsize=12, fontweight="bold")
+    ax_top.set_ylabel(r'$R^3$ ($\mu$m$^3$)', fontsize=12, fontweight="bold", loc="bottom")
             
-    ax_top.set_title("With PVA", fontsize=12)
+    ax_top.set_title("With PVA", fontsize=14, fontweight="bold")
 
-    ax_top.text(0.02, 0.98, f"{panel_label})", transform=ax_top.transAxes,
-                        fontsize=10, fontweight="bold", va="top")
+    ax_top.text(0.02, 1.1, f"{panel_label})", transform=ax_top.transAxes,
+                        fontsize=10, fontweight="bold", va="top", ha="left")
     if show_legend and trial_idx == 0:
         label = solute
     else:
@@ -746,8 +753,8 @@ def plot_with_broken_yaxis(figure, gs_pos, data_dict, color_dict, trendline_dict
     for ax in [ax_top, ax_bot]:
         for spine in ax.spines.values():
             spine.set_alpha(0.35)
-        ax.grid(True, which="major", linestyle='--', linewidth=0.6, alpha=0.4)
-        ax.grid(True, which="major", linestyle=':', linewidth=0.5, alpha=0.12)
+        #ax.grid(True, which="major", linestyle='--', linewidth=0.6, alpha=0.4)
+        ax.grid(True, which="major", linestyle='--', linewidth=0.5, alpha=0.12)
         ax.minorticks_on()
         ax.tick_params(axis="both", labelsize=9)
     print("The entire five_min_dict looks like:", five_min_dict)
@@ -787,8 +794,8 @@ def plot_combined_panel(figure, gs_spec, csvdataset, pvadataset,
     )
     
     # Add panel label
-    ax_left.text(0.02, 0.98, f"{panel_labels[0]})", transform=ax_left.transAxes,
-                 fontsize=10, fontweight='bold', va='top')
+    ax_left.text(0.02, 1.05, f"{panel_labels[0]})", transform=ax_left.transAxes,
+                 fontsize=10, fontweight='bold', va='top', ha='left')
     
     ax_right = plot_with_broken_yaxis(figure, gs_spec[0, 1], with_pva_data,
                                       base_colors, trendline_colors, marker_info, panel_labels[1])
