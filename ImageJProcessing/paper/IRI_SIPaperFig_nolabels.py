@@ -31,7 +31,7 @@ plt.rcParams.update({
     "ytick.labelsize": 9,
     "legend.fontsize": 9,
 
-    "axes.grid": True,
+    "axes.grid": False,
     "grid.color": "gray",
     "grid.alpha": 0.28,
     "grid.linestyle": "--",
@@ -45,7 +45,7 @@ plt.rcParams.update({
     "ytick.major.size": 4,
 })
 
-save_path_wk = "./Figures/IRI_assay_results_SI_current.pdf"
+save_path_wk = "./Figures/IRI_assay_results_SI_nolabels.pdf"
 
 # --- Helper functions -----
 def lighten(color, factor=0.82):
